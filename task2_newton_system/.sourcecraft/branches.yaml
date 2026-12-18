@@ -1,0 +1,16 @@
+branch_protection:
+  policies:
+    # Запрет прямых коммитов, перезаписи истории и удаления основной ветки
+    - target: default_branch
+      message: "Прямые коммиты в основную ветку запрещены. Создайте pull request."
+      rules:
+        - prevent_force_push
+        - prevent_non_pr_changes
+        - prevent_deletion
+
+    # Запрет прямых коммитов во все ветки
+    - target: branch
+      matches: "**"
+      message: "Прямые коммиты в ветки запрещены. Создайте pull request."
+      rules:
+        - prevent_non_pr_changes

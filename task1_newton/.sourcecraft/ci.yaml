@@ -1,0 +1,49 @@
+env:
+  # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
+  BUILD_TYPE: RelWithDebInfo
+
+on:
+  push:
+    - workflows: CMake-on-a-single-platform
+      filter:
+        branches: [main]
+  
+  pull_request:
+    - workflows: CMake-on-a-single-platform
+      filter:
+        source_branches: ["**"]
+        target_branches: [main]
+
+workflows:
+  CMake-on-a-single-platform:
+    tasks:
+      - name: build-and-test
+        image:
+          name: ubuntu:24.04
+        cubes:
+          - name: install-dependencies
+            script:
+              - apt-get update
+              - apt-get install -y cmake g++ git astyle bash libeigen3-dev
+          
+          - name: checkout-submodules
+            script:
+              - git submodule update --init --recursive
+          
+#          - name: check-formatting
+#            script:
+#              - bash .sourcecraft/check-formatting.sh
+          
+          - name: build-project
+            script:
+              - mkdir -p build
+              - cd build
+              - cmake -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} ..
+              - make -j$(nproc)
+          
+          - name: run-tests
+            script:
+              - bash .sourcecraft/run-tests.sh
+            artifacts:
+              paths:
+                - build/test-reports/
